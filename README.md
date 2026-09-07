@@ -26,63 +26,6 @@ Gradient boosting (XGBoost)  | Test          | ```python3 ./src/experiments/xgbo
 Recurrent neural networks    | Tuning        | ```python3 ./src/experiments/rnn_experiments.py tuning```
 Recurrent neural networks    | Test          | ```python3 ./src/experiments/rnn_experiments.py test```
 
-## Project structure
-
-	├── configs                               <- Configuration files for the experiments.
-	├── input                                 <- Data files used by the models.
-	│   ├── rnn
-	│   │   ├── test
-	│   │   ├── train
-	│   │   └── val
-	│   │
-	│   └── xgboost
-	│   	├── test
-	│   	├── train
-	│   	└── val
-	│
-	├── logs                                  <- TensorBoard logs.
-	│   ├── hyperparam_opt                    <- Hyperparameter tuning logs.
-	│   └── train                             <- Training logs.
-	│
-	├── models                                <- Optimal hyperparameters for the models.
-	│
-	├── notebooks                             <- Jupyter notebooks with EDA.
-	│   ├── files_preview.ipynb
-	│   ├── static_variables_eda.ipynb
-	│   └── time_series_eda.ipynb
-	│
-	├── output                                <- Output files from the tuning, training and evaluation.
-	│   ├── rnn
-	│   └── xgboost
-	│
-	├── src                                   <- Source code for use in this project.
-	│   ├── __init__.py                       <- Makes src a Python module.
-	│   │
-	│   ├── experiments                       <- Scripts to run the performed experiments.
-	│   │   ├── rnn_experiments.py
-	│   │   └── xgboost_experiments.py
-	│   │
-	│   ├── models                            <- Models' implementation.
-	│   │
-	│   ├── preprocessing                     <- Preprocessing scripts for EDA, training and evaluation.
-	│   │   ├── __init__.py                   <- Makes preprocessing a Python module.
-	│   │   ├── bin_and_impute.py             <- Binning and imputation of time series' missing values.
-	│   │   ├── collect_records.py            <- ICU stays and patients' collection from different data files.
-	│   │   ├── main_preprocessing.py         <- Data generation and loading.
-	│   │   ├── rnn_preprocessing.py          <- Data padding, loading and label creation.
-	│   │   ├── xgboost_preprocessing.py      <- Variables transformation into their stats, loading and label creation.
-	│   │   └── util.py
-	│   │
-	│   ├── visualization                     <- Scripts to create exploratory and results oriented visualizations.
-	│   │   ├── __init__.py                   <- Makes visualization a Python module.
-	│   │   ├── plots.py                      <- Plots functions used in the project.
-	│   │   └── util.py 
-	│   │
-	│   ├── train_rnn.py
-	│   └── train_xgboost.py
-	│
-	└── requirements.txt                      <- Packages required to reproduce the project's working environment.
-
 
 ## Acknoledgements
 
@@ -193,14 +136,17 @@ Recurrent neural networks    | Test          | ```python3 ./src/experiments/rnn_
 * [MIT-LCP code for building MIMIC](https://github.com/MIT-LCP/mimic-code). Available for multiple versions and RDMS.
 
 
-Dear Programmer:
-When I wrote this code, only god and 
-I knew hot it worked.
-Now, Only God knows it!
 
-Therefore, if you are trying to optimize
-this routione and it fails (most surely),
-please for this counter as a 
-warning for the nex person:
+## IMP
 
-total_hours_wasted_here = 254
+	Dear Programmer:
+	When I wrote this code, only god and 
+	I knew hot it worked.
+	Now, Only God knows it!
+
+	Therefore, if you are trying to optimize
+	this routione and it fails (most surely),
+	please for this counter as a 
+	warning for the nex person:
+
+	total_hours_wasted_here = 254
