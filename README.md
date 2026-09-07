@@ -141,7 +141,7 @@ Recurrent neural networks    | Test          | ```python3 ./src/experiments/rnn_
 
 	Dear Programmer:
 	When I wrote this code, only god and 
-	I knew hot it worked.
+	I knew how it worked.
 	Now, Only God knows it!
 
 	Therefore, if you are trying to optimize
