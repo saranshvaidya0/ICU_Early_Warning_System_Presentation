@@ -28,6 +28,17 @@ Open **`http://localhost:5173`** in your browser to access:
 - **Model Benchmarks (`/analytics`)**: XGBoost vs. LSTM/GRU + Attention comparison across horizons (`0–7h`), Confusion Matrix, and MIMIC-III feature importances.
 
 ---
+# How to Run Locally
+## 1 (Backend):
+bash
+cd ICU_Early_Warning_System_Presentation-main
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+## 2 (Frontend):
+bash
+cd ICU_Early_Warning_System_Presentation-main/frontend
+npm run dev
+## 3 Open 
+http://localhost:5173 in your browser.
 
 # Early prediction of sepsis using gradient boosting and deep learning
 
