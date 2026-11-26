@@ -1,5 +1,33 @@
 # ICU_Early_Warning_System_Presentation
-An LSTM/GRU + Attention-based Deep Learning System for Early Prediction of Septic Shock and Cardiac Arrest in ICU Patients.
+An LSTM/GRU + Temporal Attention Deep Learning System for Early Prediction of Septic Shock and Cardiac Arrest in ICU Patients.
+
+## Quick Start (Full-Stack Web Application)
+
+The application launches **directly into the ICU Command Dashboard** (no login or authentication required).
+
+### 1. Start the FastAPI Backend (Port 8000)
+```bash
+cd ICU_Early_Warning_System_Presentation-main
+pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+```
+- API Docs (Swagger): `http://127.0.0.1:8000/docs`
+- WebSocket Telemetry Stream: `ws://127.0.0.1:8000/ws/vitals`
+
+### 2. Start the React + Vite Frontend (Port 5173)
+Open a second terminal:
+```bash
+cd ICU_Early_Warning_System_Presentation-main/frontend
+npm install
+npm run dev
+```
+Open **`http://localhost:5173`** in your browser to access:
+- **ICU Command Center (`/`)**: Live 6+ bed telemetry monitors (HR, BP, SpO2, RR, Temp), dual Septic Shock & Cardiac Arrest risk bars, and real-time early-warning alert feed.
+- **Patient Deep-Dive (`/patients/:id`)**: Synchronized multi-vital charts, Temporal Attention weights, vital-level risk attribution, and live scenario simulation (`Septic Shock`, `Cardiac Arrest`, `Recovering`, `Stabilize`).
+- **Clinical Risk Predictor (`/predict`)**: Manual vitals & Sepsis-3 lab biomarkers inference with clinical presets.
+- **Model Benchmarks (`/analytics`)**: XGBoost vs. LSTM/GRU + Attention comparison across horizons (`0–7h`), Confusion Matrix, and MIMIC-III feature importances.
+
+---
 
 # Early prediction of sepsis using gradient boosting and deep learning
 
