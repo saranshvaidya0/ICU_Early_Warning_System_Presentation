@@ -2,24 +2,62 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.eggs/
+wheels/
+pip-wheel-metadata/
+build/
+dist/
+
+# Virtual environments
 .venv/
 venv/
-*.egg-info/
+env/
+ENV/
 
-# Node / Frontend
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Node.js / frontend
+node_modules/
 frontend/node_modules/
 frontend/dist/
-node_modules/
 dist/
-.env
-.env.local
+.npm/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# Skills / Agent metadata
-.agents/
-.claude/
+# Local datasets, experiment outputs, and generated artifacts
+# Keep source code/configuration tracked; do not commit private MIMIC-III data.
+input/
+# Uncomment if generated experiment outputs should remain local:
+# output/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
 
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Agent/editor metadata
+.agents/
+.claude/
