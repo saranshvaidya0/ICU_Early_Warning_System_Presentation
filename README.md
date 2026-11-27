@@ -1,191 +1,183 @@
-# ICU_Early_Warning_System_Presentation
-An LSTM/GRU + Temporal Attention Deep Learning System for Early Prediction of Septic Shock and Cardiac Arrest in ICU Patients.
+# ICU Early Warning System
 
-## Quick Start (Full-Stack Web Application)
+A full-stack research and demonstration application for ICU patient monitoring and early-warning risk visualization. The web application includes a React dashboard, a FastAPI backend, simulated patient telemetry, prediction endpoints, and analytics views.
 
-The application launches **directly into the ICU Command Dashboard** (no login or authentication required).
+> **Research/demo disclaimer:** This application is not a medical device and must not be used for diagnosis, treatment, or real patient-care decisions. Patient telemetry is simulated. The current live prediction service uses rule-based calculations; it does not load trained LSTM/GRU weights. Benchmark displays may use fallback/demo values when experiment output files are unavailable. Do not interpret these as clinically validated results.
 
-### 1. Start the FastAPI Backend (Port 8000)
+## Application features
+
+- **ICU Command Center** — simulated patient monitoring and alert feed.
+- **Patient Deep-Dive** — patient vitals, trends, and scenario simulation.
+- **Clinical Risk Predictor** — risk estimates from manually entered values.
+- **Model Benchmarks** — model comparison and feature analytics views.
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Python, FastAPI, Uvicorn |
+| Data / analytics | NumPy, Pandas, scikit-learn |
+| Live updates | WebSocket |
+| Research context | MIMIC-III v1.4, XGBoost, LSTM/GRU experiments |
+
+## Run the full-stack application locally
+
+### Prerequisites
+
+- Python 3.11 or newer
+- Node.js 20 or newer (npm included)
+- Git
+
+### 1. Clone the repository
+
 ```bash
-cd ICU_Early_Warning_System_Presentation-main
+git clone https://github.com/saranshvaidya0/ICU_Early_Warning_System_Presentation.git
+cd ICU_Early_Warning_System_Presentation
+```
+
+### 2. Install and start the backend
+
+From the repository root:
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment:
+
+**Windows PowerShell**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
+
+Install backend dependencies and start FastAPI:
+
+```bash
 pip install -r backend/requirements.txt
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-- API Docs (Swagger): `http://127.0.0.1:8000/docs`
-- WebSocket Telemetry Stream: `ws://127.0.0.1:8000/ws/vitals`
 
-### 2. Start the React + Vite Frontend (Port 5173)
-Open a second terminal:
+Backend endpoints:
+
+- API health: http://127.0.0.1:8000/api/health
+- Interactive API documentation: http://127.0.0.1:8000/docs
+- WebSocket telemetry: ws://127.0.0.1:8000/ws/vitals
+
+Keep this terminal running.
+
+### 3. Install and start the frontend
+
+Open a second terminal, go to the repository's `frontend` directory, and install dependencies:
+
 ```bash
-cd ICU_Early_Warning_System_Presentation-main/frontend
+cd frontend
 npm install
 npm run dev
 ```
-Open **`http://localhost:5173`** in your browser to access:
-- **ICU Command Center (`/`)**: Live 6+ bed telemetry monitors (HR, BP, SpO2, RR, Temp), dual Septic Shock & Cardiac Arrest risk bars, and real-time early-warning alert feed.
-- **Patient Deep-Dive (`/patients/:id`)**: Synchronized multi-vital charts, Temporal Attention weights, vital-level risk attribution, and live scenario simulation (`Septic Shock`, `Cardiac Arrest`, `Recovering`, `Stabilize`).
-- **Clinical Risk Predictor (`/predict`)**: Manual vitals & Sepsis-3 lab biomarkers inference with clinical presets.
-- **Model Benchmarks (`/analytics`)**: XGBoost vs. LSTM/GRU + Attention comparison across horizons (`0–7h`), Confusion Matrix, and MIMIC-III feature importances.
 
----
-# How to Run Locally
-## 1 (Backend):
-bash
-cd ICU_Early_Warning_System_Presentation-main
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
-## 2 (Frontend):
-bash
-cd ICU_Early_Warning_System_Presentation-main/frontend
-npm run dev
-## 3 Open 
-http://localhost:5173 in your browser.
+Open http://localhost:5173 in your browser.
 
-# Early prediction of sepsis using gradient boosting and deep learning
+The Vite development server proxies `/api` requests and `/ws` WebSocket connections to the local backend at `127.0.0.1:8000`. For local development, you do not need to set `VITE_API_URL` or `VITE_WS_URL`.
 
-Sepsis is a life-threatening host response to infection that is associated with high mortality, morbidity, and health costs. Its management is highly time-sensitive because each hour of delayed treatment increases mortality due to irreversible organ damage.
+### 4. Build the frontend for production
 
-This project aims to analyze sepsis ICU data and predict its onset using machine learning, framing the detection of sepsis as a supervised classification task. Its uses time series data containing laboratory and vital parameters from patients ICU stays.
+From the `frontend` directory:
 
-To determine sepsis labels we use Sepsis-3 definition on an hourly basis, which requires co-occurrence of suspected infection (SI) and organ dysfunction. These events ocurr when:
+```bash
+npm run build
+npm run preview
+```
 
-- Suspicion of infection (SI):
-  - If a culture sample was obtained before the antibiotic, then the drug had to be ordered within 72 hours.
-  - If the antibiotic was administered first the sampling had to follow within 24 hours.
-- Organ dysfunction: When the SOFA score shows an increase of at leats 2 points.
+The production build is generated in `frontend/dist`.
 
-## Data
+## Deployment
 
-This project uses [MIMIC-III v1.4](https://physionet.org/content/mimiciii/1.4/) database with extraction and preprocessing modified scripts from [Machine Learning and Computational Biology Lab](https://github.com/BorgwardtLab/mgp-tcn). Data files are not provided, as [MIT-LCP](https://lcp.mit.edu/) requires to preserve the patients' privacy. MIMIC-III includes over 58,000 hospital ad-
-missions of over 45,000 patients, as encountered between June 2001 and October 2012.
+### Backend — Render
 
-Model type                   | Experiment    | Command
----------------------------- | ------------- | -------
-Gradient boosting (XGBoost)  | Tuning        | ```python3 ./src/experiments/xgboost_experiments.py tuning```
-Gradient boosting (XGBoost)  | Test          | ```python3 ./src/experiments/xgboost_experiments.py test```
-Recurrent neural networks    | Tuning        | ```python3 ./src/experiments/rnn_experiments.py tuning```
-Recurrent neural networks    | Test          | ```python3 ./src/experiments/rnn_experiments.py test```
+The FastAPI backend is deployed on Render:
 
+- **Base URL:** https://icu-early-warning-system-presentation.onrender.com
+- **Health check:** https://icu-early-warning-system-presentation.onrender.com/api/health
+- **API documentation:** https://icu-early-warning-system-presentation.onrender.com/docs
 
-## Acknoledgements
+Render configuration:
 
-* Publication of the final dataset and its related work on sepsis prediction:
-   * [Moor, M., Horn, M., Rieck, B., Roqueiro, D., & Borgwardt, K. (2019). Early Recognition of Sepsis with Gaussian Process Temporal Convolutional Networks and Dynamic Time Warping.](http://proceedings.mlr.press/v106/moor19a/moor19a.pdf)
-* MIMIC-III and PhysioNet publications and website:
-   * [Johnson, Alistair EW, David J. Stone, Leo A. Celi, and Tom J. Pollard. "The MIMIC Code Repository: enabling reproducibility in critical care research." Journal of the American Medical Informatics Association (2017): ocx084.](https://www.ncbi.nlm.nih.gov/pubmed/29036464)
-   * Johnson, A. E. W., Pollard, T. J., Shen, L., Lehman, L. H., Feng, M., Ghassemi, M., Moody, B., Szolovits, P., Celi, L. A., & Mark, R. G. (2016). MIMIC-III, a freely accessible critical care database. Scientific Data, 3, 160035.
-   * [Johnson, A., Pollard, T., & Mark, R. (2016). MIMIC-III Clinical Database (version 1.4). PhysioNet.](https://doi.org/10.13026/C2XW26)
-   * Goldberger, A., Amaral, L., Glass, L., Hausdorff, J., Ivanov, P. C., Mark, R., ... & Stanley, H. E. (2000). PhysioBank, PhysioToolkit, and PhysioNet: Components of a new research resource for complex physiologic signals. Circulation [Online]. 101 (23), pp. e215–e220.
-* [MIT-LCP code for building MIMIC](https://github.com/MIT-LCP/mimic-code). Available for multiple versions and RDMS.
+| Setting | Value |
+|---|---|
+| Root directory | Repository root |
+| Build command | `pip install -r backend/requirements.txt` |
+| Start command | `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` |
 
-## Use
+### Frontend — Vercel
 
-1. Clone this repository to your local machine. To clone it from the command line run ```git clone https://github.com/acampillos/sepsis-prediction.git```
+To deploy the frontend separately on Vercel, import this repository and configure:
 
-2. Install dependencies. Install by running ``pip install -r requirements.txt``. Python version used is 3.8.10.
+| Setting | Value |
+|---|---|
+| Root directory | `frontend` |
+| Framework preset | Vite |
+| Build command | `npm run build` |
+| Output directory | `dist` |
 
-3. Install PostgreSQL locally. See installation guide for your system in [PostgreSQL downloads](https://www.postgresql.org/download/). PostgreSQL v12.12 and Ubuntu 20.04.4 were used in the project.
+Add these Vercel environment variables, using the deployed backend URL:
 
-4. Accessing and building MIMIC-III. For more details see [MIT Getting Started documentation](https://mimic.mit.edu/docs/gettingstarted/). Steps are:
-   1. Become a credentialed user on PhysioNet (https://physionet.org/login/?next=/settings/credentialing/).
-   2. Complete required training (https://physionet.org/content/mimiciii/view-required-trainings/1.4/#1).
-   3. Sign the required data use agreement (https://physionet.org/login/?next=/sign-dua/mimiciii/1.4/).
-   4. Download files from Files section in MIMIC-III website (https://physionet.org/content/mimiciii/1.4/#files).
-   5. Build MIMIC-III locally (https://github.com/MIT-LCP/mimic-code/tree/main/mimic-iii/buildmimic/postgres).
+```env
+VITE_API_URL=https://icu-early-warning-system-presentation.onrender.com
+VITE_WS_URL=wss://icu-early-warning-system-presentation.onrender.com
+```
 
-5. Extract and filter data from MIMIC-III using [Moor et al. scripts](https://github.com/BorgwardtLab/mgp-tcn#query-and-real-world-experiments). 
-   1. Download [mgp-tcn repository](https://github.com/BorgwardtLab/mgp-tcn), install its requirements and run ```make query``` inside the project. This step might take several hours.
-   2. Once the query has finished, move all files in ```output``` folder to this project's ```output``` folder.
+Redeploy the frontend after setting environment variables. The WebSocket URL must use `wss://` for the secure deployed connection.
 
-6. Run experiments. Requires creating an folder named ```input``` in the base project folder. Available experiments are in the following table.
+## Research pipeline and MIMIC-III
 
-Model type                   | Experiment    | Command
----------------------------- | ------------- | -------
-Gradient boosting (XGBoost)  | Tuning        | ```python3 ./src/experiments/xgboost_experiments.py tuning```
-Gradient boosting (XGBoost)  | Test          | ```python3 ./src/experiments/xgboost_experiments.py test```
-Recurrent neural networks    | Tuning        | ```python3 ./src/experiments/rnn_experiments.py tuning```
-Recurrent neural networks    | Test          | ```python3 ./src/experiments/rnn_experiments.py test```
+The repository also contains research code for sepsis prediction experiments using MIMIC-III v1.4, including XGBoost and recurrent neural network experiments. This research workflow is separate from the currently deployed demonstration API.
 
-## Project structure
+MIMIC-III is a restricted-access clinical dataset. Data files are not included in this repository. Access requires PhysioNet credentialing, required training, and acceptance of the applicable data use agreement. Follow the official [MIMIC-III access instructions](https://physionet.org/content/mimiciii/1.4/).
 
-	├── configs                               <- Configuration files for the experiments.
-	├── input                                 <- Data files used by the models.
-	│   ├── rnn
-	│   │   ├── test
-	│   │   ├── train
-	│   │   └── val
-	│   │
-	│   └── xgboost
-	│   	├── test
-	│   	├── train
-	│   	└── val
-	│
-	├── logs                                  <- TensorBoard logs.
-	│   ├── hyperparam_opt                    <- Hyperparameter tuning logs.
-	│   └── train                             <- Training logs.
-	│
-	├── models                                <- Optimal hyperparameters for the models.
-	│
-	├── notebooks                             <- Jupyter notebooks with EDA.
-	│   ├── files_preview.ipynb
-	│   ├── static_variables_eda.ipynb
-	│   └── time_series_eda.ipynb
-	│
-	├── output                                <- Output files from the tuning, training and evaluation.
-	│   ├── rnn
-	│   └── xgboost
-	│
-	├── src                                   <- Source code for use in this project.
-	│   ├── __init__.py                       <- Makes src a Python module.
-	│   │
-	│   ├── experiments                       <- Scripts to run the performed experiments.
-	│   │   ├── rnn_experiments.py
-	│   │   └── xgboost_experiments.py
-	│   │
-	│   ├── models                            <- Models' implementation.
-	│   │
-	│   ├── preprocessing                     <- Preprocessing scripts for EDA, training and evaluation.
-	│   │   ├── __init__.py                   <- Makes preprocessing a Python module.
-	│   │   ├── bin_and_impute.py             <- Binning and imputation of time series' missing values.
-	│   │   ├── collect_records.py            <- ICU stays and patients' collection from different data files.
-	│   │   ├── main_preprocessing.py         <- Data generation and loading.
-	│   │   ├── rnn_preprocessing.py          <- Data padding, loading and label creation.
-	│   │   ├── xgboost_preprocessing.py      <- Variables transformation into their stats, loading and label creation.
-	│   │   └── util.py
-	│   │
-	│   ├── visualization                     <- Scripts to create exploratory and results oriented visualizations.
-	│   │   ├── __init__.py                   <- Makes visualization a Python module.
-	│   │   ├── plots.py                      <- Plots functions used in the project.
-	│   │   └── util.py 
-	│   │
-	│   ├── train_rnn.py
-	│   └── train_xgboost.py
-	│
-	└── requirements.txt                      <- Packages required to reproduce the project's working environment.
+The original experiment commands, where the required data, configuration, and research dependencies are available, are:
 
+| Model | Experiment | Command |
+|---|---|---|
+| XGBoost | Tuning | `python3 ./src/experiments/xgboost_experiments.py tuning` |
+| XGBoost | Test | `python3 ./src/experiments/xgboost_experiments.py test` |
+| RNN | Tuning | `python3 ./src/experiments/rnn_experiments.py tuning` |
+| RNN | Test | `python3 ./src/experiments/rnn_experiments.py test` |
 
-## Acknoledgements
+Consult the project configuration and research scripts before running these experiments. They may require additional dependencies and locally prepared MIMIC-III-derived input files that are not part of the web application's backend requirements.
 
-* Publication of the final dataset and its related work on sepsis prediction:
-   * [Moor, M., Horn, M., Rieck, B., Roqueiro, D., & Borgwardt, K. (2019). Early Recognition of Sepsis with Gaussian Process Temporal Convolutional Networks and Dynamic Time Warping.](http://proceedings.mlr.press/v106/moor19a/moor19a.pdf)
-* MIMIC-III and PhysioNet publications and website:
-   * [Johnson, Alistair EW, David J. Stone, Leo A. Celi, and Tom J. Pollard. "The MIMIC Code Repository: enabling reproducibility in critical care research." Journal of the American Medical Informatics Association (2017): ocx084.](https://www.ncbi.nlm.nih.gov/pubmed/29036464)
-   * Johnson, A. E. W., Pollard, T. J., Shen, L., Lehman, L. H., Feng, M., Ghassemi, M., Moody, B., Szolovits, P., Celi, L. A., & Mark, R. G. (2016). MIMIC-III, a freely accessible critical care database. Scientific Data, 3, 160035.
-   * [Johnson, A., Pollard, T., & Mark, R. (2016). MIMIC-III Clinical Database (version 1.4). PhysioNet.](https://doi.org/10.13026/C2XW26)
-   * Goldberger, A., Amaral, L., Glass, L., Hausdorff, J., Ivanov, P. C., Mark, R., ... & Stanley, H. E. (2000). PhysioBank, PhysioToolkit, and PhysioNet: Components of a new research resource for complex physiologic signals. Circulation [Online]. 101 (23), pp. e215–e220.
-* [MIT-LCP code for building MIMIC](https://github.com/MIT-LCP/mimic-code). Available for multiple versions and RDMS.
+## Repository structure
 
+```text
+.
+├── backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── schemas/
+│   └── services/
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.ts
+├── configs/
+├── notebooks/
+├── src/
+├── models/
+├── input/       # Local research data; not committed
+└── output/      # Local experiment outputs; not committed
+```
 
+## Acknowledgements
 
-## IMP
+This research builds on prior work in sepsis prediction and the MIMIC-III critical-care database:
 
-	Dear Programmer:
-	When I wrote this code, only god and 
-	I knew how it worked.
-	Now, Only God knows it!
-
-	Therefore, if you are trying to optimize
-	this routione and it fails (most surely),
-	please for this counter as a 
-	warning for the nex person:
-
-	total_hours_wasted_here = 254
+- Moor, M. et al. (2019). [Early Recognition of Sepsis with Gaussian Process Temporal Convolutional Networks and Dynamic Time Warping](http://proceedings.mlr.press/v106/moor19a/moor19a.pdf).
+- Johnson, A. E. W. et al. (2016). [MIMIC-III, a freely accessible critical care database](https://doi.org/10.1038/sdata.2016.35).
+- [PhysioNet — MIMIC-III Clinical Database v1.4](https://physionet.org/content/mimiciii/1.4/).
+- [MIMIC Code Repository](https://github.com/MIT-LCP/mimic-code).
+- [BorgwardtLab — mgp-tcn](https://github.com/BorgwardtLab/mgp-tcn).
